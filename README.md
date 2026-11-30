@@ -220,7 +220,7 @@ BellaVista@2026
 
 | Role | Username |
 |---|---|
-| Admin | `admin` |
+| Admin | `admin@bellavista` |
 | Manager | `manager` |
 | Kitchen | `kitchen` |
 | Staff | `staff1` / `staff2` |
