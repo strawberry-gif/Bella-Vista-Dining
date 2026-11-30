@@ -1,0 +1,220 @@
+<?php
+
+namespace AltchaOrg\Altcha;
+
+use AltchaOrg\Altcha\Algorithm\DeriveKeyInterface;
+
+class Altcha
+{
+    public function __construct(
+        private readonly ?string $hmacSignatureSecret = null,
+        private readonly ?string $hmacKeySignatureSecret = null,
+        private readonly HmacAlgorithm $hmacAlgorithm = HmacAlgorithm::SHA256,
+    ) {
+    }
+
+    public function createChallenge(CreateChallengeOptions $options): Challenge
+    {
+        $nonce = $options->nonce ?? bin2hex(random_bytes(16));
+        $salt = $options->salt ?? bin2hex(random_bytes(16));
+
+        $params = new ChallengeParameters(
+            algorithm: $options->algorithm->getAlgorithmName(),
+            nonce: $nonce,
+            salt: $salt,
+            cost: $options->cost,
+            keyLength: $options->keyLength,
+            keyPrefix: $options->keyPrefix,
+            memoryCost: $options->memoryCost,
+            parallelism: $options->parallelism,
+            expiresAt: $options->expiresAt,
+            data: $options->data,
+        );
+
+        $keyPrefix = $params->keyPrefix;
+        $keySignature = null;
+        $keyPrefixLength = $options->keyPrefixLength ?? $params->keyLength / 2;
+
+        if (null !== $options->counter) {
+            $result = $this->deriveKeyForCounter($options->algorithm, $params, $options->counter);
+            $keyPrefix = bin2hex(substr($result, 0, $keyPrefixLength));
+            if (null !== $this->hmacKeySignatureSecret) {
+                $keySignature = $this->hmacHex($result, $this->hmacKeySignatureSecret);
+            }
+        } elseif (empty($keyPrefix)) {
+            
+            $keyPrefix = bin2hex(random_bytes(max(1, (int) $keyPrefixLength)));
+        }
+
+        $params = new ChallengeParameters(
+            algorithm: $params->algorithm,
+            nonce: $params->nonce,
+            salt: $params->salt,
+            cost: $params->cost,
+            keyLength: $params->keyLength,
+            keyPrefix: $keyPrefix,
+            keySignature: $keySignature,
+            memoryCost: $params->memoryCost,
+            parallelism: $params->parallelism,
+            expiresAt: $params->expiresAt,
+            data: $params->data,
+        );
+
+        $secret = $this->signatureSecret();
+        $signature = null !== $secret ? $this->hmacHex($params->toCanonicalJson(), $secret) : null;
+
+        return new Challenge($params, $signature);
+    }
+
+    public function solveChallenge(SolveChallengeOptions $options): ?Solution
+    {
+        $params = $options->challenge->parameters;
+        $nonceBytes = hex2bin($params->nonce) ?: '';
+        $saltBytes = hex2bin($params->salt) ?: '';
+        $keyPrefix = $params->keyPrefix;
+        $keyPrefixBytes = self::hexToBytes($keyPrefix);
+
+        $startTime = microtime(true);
+        $deadline = $startTime + $options->timeout;
+        $i = 0;
+
+        while (microtime(true) < $deadline) {
+            $counter = $options->start + ($i * $options->step);
+            $password = $nonceBytes . pack('N', $counter);
+
+            $result = $options->algorithm->deriveKey($params, $saltBytes, $password);
+            $derivedKey = $result->derivedKey;
+
+            if (self::hasKeyPrefix($derivedKey, $keyPrefix, $keyPrefixBytes)) {
+                $time = microtime(true) - $startTime;
+
+                return new Solution($counter, bin2hex($derivedKey), $time);
+            }
+
+            $i++;
+        }
+
+        return null;
+    }
+
+    public function verifySolution(VerifySolutionOptions $options): VerifySolutionResult
+    {
+        $startTime = microtime(true);
+        $payload = $options->payload;
+        $params = $payload->challenge->parameters;
+
+        
+        if ($params->expiresAt) {
+            if ($params->expiresAt < microtime(true)) {
+                return new VerifySolutionResult(
+                    verified: false,
+                    expired: true,
+                    time: microtime(true) - $startTime,
+                );
+            }
+        }
+
+        
+        
+        $secret = $this->signatureSecret();
+        $signature = $payload->challenge->signature;
+        try {
+            $canonicalJson = $params->toCanonicalJson();
+        } catch (\JsonException) {
+            $canonicalJson = null; 
+        }
+        if (
+            null === $secret
+            || null === $signature
+            || null === $canonicalJson
+            || !hash_equals($this->hmacHex($canonicalJson, $secret), $signature)
+        ) {
+            return new VerifySolutionResult(
+                verified: false,
+                invalidSignature: true,
+                time: microtime(true) - $startTime,
+            );
+        }
+
+        
+        
+        if (null !== $params->keySignature && null !== $this->hmacKeySignatureSecret) {
+            $derivedKeyBytes = self::hexToBytes($payload->solution->derivedKey);
+            $verified = null !== $derivedKeyBytes
+                && hash_equals($params->keySignature, $this->hmacHex($derivedKeyBytes, $this->hmacKeySignatureSecret));
+
+            return new VerifySolutionResult(
+                verified: $verified,
+                invalidSolution: $verified ? null : true,
+                time: microtime(true) - $startTime,
+            );
+        }
+
+        
+        $nonceBytes = hex2bin($params->nonce) ?: '';
+        $saltBytes = hex2bin($params->salt) ?: '';
+        $password = $nonceBytes . pack('N', $payload->solution->counter);
+
+        $result = $options->algorithm->deriveKey($params, $saltBytes, $password);
+        $derivedKeyHex = bin2hex($result->derivedKey);
+
+        if (!hash_equals($derivedKeyHex, $payload->solution->derivedKey)) {
+            return new VerifySolutionResult(
+                verified: false,
+                invalidSolution: true,
+                time: microtime(true) - $startTime,
+            );
+        }
+
+        
+        $keyPrefix = $params->keyPrefix;
+        if (!self::hasKeyPrefix($result->derivedKey, $keyPrefix, self::hexToBytes($keyPrefix))) {
+            return new VerifySolutionResult(
+                verified: false,
+                invalidSolution: true,
+                time: microtime(true) - $startTime,
+            );
+        }
+
+        return new VerifySolutionResult(
+            verified: true,
+            time: microtime(true) - $startTime,
+        );
+    }
+
+    private function deriveKeyForCounter(DeriveKeyInterface $algorithm, ChallengeParameters $params, int $counter): string
+    {
+        $nonceBytes = hex2bin($params->nonce) ?: '';
+        $saltBytes = hex2bin($params->salt) ?: '';
+        $password = $nonceBytes . pack('N', $counter);
+
+        $result = $algorithm->deriveKey($params, $saltBytes, $password);
+
+        return $result->derivedKey;
+    }
+
+    
+    private function signatureSecret(): ?string
+    {
+        return '' === $this->hmacSignatureSecret ? null : $this->hmacSignatureSecret;
+    }
+
+    private function hmacHex(string $data, string $key): string
+    {
+        return bin2hex(hash_hmac($this->hmacAlgorithm->hashAlgo(), $data, $key, true));
+    }
+
+    
+    private static function hexToBytes(string $hex): ?string
+    {
+        return 1 === preg_match('/\A(?:[0-9a-fA-F]{2})*\z/', $hex) ? (string) hex2bin($hex) : null;
+    }
+
+    
+    private static function hasKeyPrefix(string $derivedKey, string $keyPrefix, ?string $keyPrefixBytes): bool
+    {
+        return null !== $keyPrefixBytes
+            ? str_starts_with($derivedKey, $keyPrefixBytes)
+            : str_starts_with(bin2hex($derivedKey), $keyPrefix);
+    }
+}
