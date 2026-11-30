@@ -221,10 +221,10 @@ BellaVista@2026
 | Role | Username |
 |---|---|
 | Admin | `admin@bellavista` |
-| Manager | `manager` |
-| Kitchen | `kitchen` |
-| Staff | `staff1` / `staff2` |
-| Customer | `customer1` / `customer2` / `customer3` |
+| Manager | `manager@bellavista` |
+| Kitchen | `kitchen@bellavista` |
+| Staff | `staff1@bellavista` / `staff2` |
+| Customer | `customer1@bellavista` / `customer2` / `customer3` |
 
 **Important:** These accounts are intended for local testing and academic demonstration only. Change or replace the default credentials before any real deployment.
 
