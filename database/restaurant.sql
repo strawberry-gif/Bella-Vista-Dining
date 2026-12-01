@@ -1,30 +1,3 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 SET NAMES utf8mb4;
 
 CREATE DATABASE IF NOT EXISTS restaurant_db
@@ -854,11 +827,7 @@ UPDATE users SET first_name='Kristina', last_name='Montero', name='Kristina Mont
 UPDATE users SET first_name='Gehlee', last_name='Tin', name='Gehlee Tin' WHERE username='customer3';
 
 
--- =========================================================
--- BELLA VISTA DEMO INVENTORY + RECIPE SEED
--- =========================================================
--- Bella Vista demo inventory seed (sample opening stock; manager should verify before real operation).
--- Safe to re-import: ingredient inserts are ignored when the ingredient name already exists.
+
 INSERT IGNORE INTO ingredients (name, unit, quantity, min_stock) VALUES
   ('Chicken','kg',12.000,2.000),
   ('Pork','kg',10.000,2.000),
@@ -915,13 +884,13 @@ INSERT IGNORE INTO ingredients (name, unit, quantity, min_stock) VALUES
   ('Caramel','kg',2.000,0.500),
   ('Egg Yolk','pcs',100.000,20.000);
 
--- Record opening stock movements once per seeded ingredient.
+
 INSERT INTO stock_movements (ingredient_id, change_qty, quantity_after, reason, note, user_id)
 SELECT i.id, i.quantity, i.quantity, 'initial', 'Demo opening stock seed', NULL FROM ingredients i
 WHERE i.quantity > 0 AND i.name IN ('Chicken','Pork','Beef','Prawn','Tanigue','Tofu','Rice','Garlic','Onion','Ginger','Calamansi','Vinegar','Soy Sauce','Cooking Oil','Tomato Sauce','Potato','Carrot','Bell Pepper','Cabbage','Green Papaya','Corn','Tamarind Mix','Peanut Sauce','Bagoong','Egg','Pork Liver','Spring Roll Wrapper','Banana','Jackfruit','Brown Sugar','Milk','Evaporated Milk','Coconut','Pandan Jelly','Ube','Sago Pearls','Gulaman','Ice','Sugar','Flour','Salt','Black Pepper','Bay Leaves','Chili','Lemongrass','Chicken Marinade','Annatto Oil','Pork Skin','Peanuts','Taro','Fish Sauce','Pandan Extract','Caramel','Egg Yolk')
 AND NOT EXISTS (SELECT 1 FROM stock_movements sm WHERE sm.ingredient_id = i.id AND sm.reason = 'initial' AND sm.note = 'Demo opening stock seed');
 
--- Recipe mappings use the menu's actual names and are idempotent.
+
 INSERT INTO menu_item_ingredients (menu_item_id, ingredient_id, qty_per_serving)
 SELECT m.id, i.id, r.qty FROM menu_items m JOIN (
 SELECT 'Chicken Inasal' AS dish, 'Chicken' AS ingredient, 0.350 AS qty
@@ -1152,14 +1121,7 @@ SELECT 'Calamansi Juice' AS dish, 'Ice' AS ingredient, 0.200 AS qty
 ) r ON r.dish = m.name JOIN ingredients i ON i.name = r.ingredient
 ON DUPLICATE KEY UPDATE qty_per_serving = VALUES(qty_per_serving);
 
--- =========================================================
--- BELLA VISTA ALL-IN-ONE DEMO INVENTORY + RECIPE SEED
--- =========================================================
--- =========================================================
--- BELLA VISTA DEMO INVENTORY + RECIPE SEED
--- =========================================================
--- Bella Vista demo inventory seed (sample opening stock; manager should verify before real operation).
--- Safe to re-import: ingredient inserts are ignored when the ingredient name already exists.
+
 INSERT IGNORE INTO ingredients (name, unit, quantity, min_stock) VALUES
   ('Chicken','kg',12.000,2.000),
   ('Pork','kg',10.000,2.000),
@@ -1216,13 +1178,12 @@ INSERT IGNORE INTO ingredients (name, unit, quantity, min_stock) VALUES
   ('Caramel','kg',2.000,0.500),
   ('Egg Yolk','pcs',100.000,20.000);
 
--- Record opening stock movements once per seeded ingredient.
+
 INSERT INTO stock_movements (ingredient_id, change_qty, quantity_after, reason, note, user_id)
 SELECT i.id, i.quantity, i.quantity, 'initial', 'Demo opening stock seed', NULL FROM ingredients i
 WHERE i.quantity > 0 AND i.name IN ('Chicken','Pork','Beef','Prawn','Tanigue','Tofu','Rice','Garlic','Onion','Ginger','Calamansi','Vinegar','Soy Sauce','Cooking Oil','Tomato Sauce','Potato','Carrot','Bell Pepper','Cabbage','Green Papaya','Corn','Tamarind Mix','Peanut Sauce','Bagoong','Egg','Pork Liver','Spring Roll Wrapper','Banana','Jackfruit','Brown Sugar','Milk','Evaporated Milk','Coconut','Pandan Jelly','Ube','Sago Pearls','Gulaman','Ice','Sugar','Flour','Salt','Black Pepper','Bay Leaves','Chili','Lemongrass','Chicken Marinade','Annatto Oil','Pork Skin','Peanuts','Taro','Fish Sauce','Pandan Extract','Caramel','Egg Yolk')
 AND NOT EXISTS (SELECT 1 FROM stock_movements sm WHERE sm.ingredient_id = i.id AND sm.reason = 'initial' AND sm.note = 'Demo opening stock seed');
 
--- Recipe mappings use the menu's actual names and are idempotent.
 INSERT INTO menu_item_ingredients (menu_item_id, ingredient_id, qty_per_serving)
 SELECT m.id, i.id, r.qty FROM menu_items m JOIN (
 SELECT 'Chicken Inasal' AS dish, 'Chicken' AS ingredient, 0.350 AS qty
