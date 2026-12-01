@@ -13277,7 +13277,6 @@ html[data-theme="light"] body.bv-customer .dash-next__actions .cin-btn--ghost:ho
 .detail-session dd { margin: .2rem 0 0; font-weight: 600; }
 
 
-/* Customer reservation list — refined booking cards */
 html[data-theme] body.bv-customer .res-upcoming__list {
   display: grid;
   gap: .8rem;
@@ -13367,13 +13366,11 @@ html[data-theme] body.bv-customer .res-upcoming__item .res-upcoming__status {
   html[data-theme] body.bv-customer .res-upcoming__item:hover { transform: none; }
 }
 
-/* Pending reservations hold the table temporarily; distinguish them from approved bookings. */
 .fp-stat.is-pending-approval { border-left-color: #d6a54a; }
 .fp-status.is-pending_approval { --bd: #d6a54a; color: #e7c477; }
 html[data-theme="light"] .fp-status.is-pending_approval { color: #9a6b13; }
 
-/* Customer home: keep the three featured menu cards equal in height and
-   prevent long descriptions from stretching or overflowing their boxes. */
+
 body.bv-customer .dash-featured__grid {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   align-items: stretch;
@@ -13400,7 +13397,7 @@ body.bv-customer .dash-dish__price {
   margin-top: auto;
   padding-top: .35rem;
 }
-/* Keep each Recent Activity row contained within the dashboard column. */
+
 body.bv-customer .dash-history__item {
   box-sizing: border-box;
   min-width: 0;
@@ -13408,7 +13405,7 @@ body.bv-customer .dash-history__item {
 }
 
 
-/* Customer home: give each Recent Activity row breathing room */
+
 .dash-history__list {
   display: grid;
   gap: .7rem;
@@ -13450,14 +13447,13 @@ body.bv-customer .dash-history__item {
 }
 
 
-/* Full-day availability notice */
+
 .bv-full-booked { padding: clamp(1.5rem, 4vw, 3rem) 0; background: #ffffff; border-block: 1px solid rgba(217,155,90,.55); color: #2a1d15; }
 .bv-full-booked__inner { display: grid; gap: .65rem; }
 .bv-full-booked__eyebrow { color: #9a6420; text-transform: uppercase; letter-spacing: .16em; font-size: .72rem; font-weight: 600; }
 .bv-full-booked .bv-full-booked__inner h2 { margin: 0; font-family: inherit; color: #2a1d15; font-size: clamp(1.5rem, 4vw, 2.5rem); }
 .bv-full-booked p { margin: 0; max-width: 48rem; color: #4a3a2e; }
 
-/* Customer home: confirmed full-day availability notice */
 .bv-home-booking-alert[hidden] { display: none !important; }
 .bv-home-booking-alert {
   max-width: 1120px; width: calc(100% - 32px); margin: 22px auto 0;
