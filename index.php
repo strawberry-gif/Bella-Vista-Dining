@@ -126,7 +126,7 @@ $closingTime = (string) get_setting('closing_time', '22:00');
 $maxParty    = (int) get_max_party_size();
 $advanceDays = (int) get_advance_booking_days();
 
-// Full-day availability: show a notice only when no remaining start time has a free table of any type.
+
 require_once __DIR__ . '/includes/availability-summary.php';
 $fullyBookedToday = bv_today_fully_booked();
 $cancelCut   = (int) get_cancellation_cutoff();
