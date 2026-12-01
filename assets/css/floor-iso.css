@@ -429,8 +429,7 @@ html[data-theme="dark"] body.mx:has(.fp-app) .mx-top { background: linear-gradie
   .fx-badge em { font-size: 10.5px; }
 }
 
-/* Reservation table information panel: readable white copy on the grey
-   panel in Light/Default mode. Keep availability/status colours intact. */
+
 html[data-theme="light"] body.bv-customer .fx-info {
   color: #fff;
 }
