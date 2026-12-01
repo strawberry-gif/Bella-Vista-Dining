@@ -13474,7 +13474,7 @@ body.bv-customer .dash-history__item {
 .bv-home-booking-alert__button:hover { background: #5b3c20; color: #fff; }
 @media (max-width: 680px) { .bv-home-booking-alert { align-items: stretch; flex-direction: column; padding: 17px; } .bv-home-booking-alert__button { align-self: flex-start; } }
 
-/* Customer home availability notice: open / full / info states */
+
 .bv-home-booking-alert.is-open { border-color: rgba(70,130,80,.4); background: linear-gradient(120deg, rgba(222,243,214,.95), rgba(244,251,238,.97)); color: #1f3a24; }
 .bv-home-booking-alert.is-full { border-color: rgba(190,70,55,.4); background: linear-gradient(120deg, rgba(255,222,214,.95), rgba(255,243,238,.97)); color: #4a1f18; }
 .bv-home-booking-alert.is-info { border-color: rgba(120,120,120,.35); background: linear-gradient(120deg, rgba(238,236,232,.95), rgba(250,248,245,.97)); color: #3a342d; }
