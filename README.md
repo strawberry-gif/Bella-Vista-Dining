@@ -1,7 +1,7 @@
 # Bella Vista Dining
 ### Restaurant Table Reservation & Food Ordering System
 
-Bella Vista Dining is a web-based restaurant management system developed as an academic project. It integrates table reservations, food ordering, restaurant operations, inventory monitoring, payment recording, and customer services into a CENTRALIZED application.
+Bella Vista Dining is a web-based restaurant management system developed as an academic project. It integrates table reservations, food ordering, restaurant operations, inventory monitoring, payment recording, and customer services into a CENTRALIZED system.
 
 The system is designed to improve restaurant workflow by providing dedicated interfaces and role-based access for administrators, managers, staff, kitchen personnel, and customers.
 
